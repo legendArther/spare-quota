@@ -1,0 +1,11 @@
+# local data and secrets
+*.db
+*.db-wal
+*.db-shm
+.session_secret
+.env
+node_modules/
+.DS_Store
+
+# launch copy stays local
+LAUNCH_POSTS.md
