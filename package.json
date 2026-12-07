@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22.13"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js",
@@ -14,5 +14,8 @@
     "demo:oauth": "node --disable-warning=ExperimentalWarning scripts/demo-oauth.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
 }

@@ -310,3 +310,23 @@ test('DEMO=1 is ignored in production', async () => {
     assert.match(prod.log(), /SESSION_SECRET is not set/, 'warns about the generated session secret');
   } finally { await prod.stop(); }
 });
+
+// ---------- concurrency (the app is stateless per request, so races must be settled by the database) ----------
+test('concurrent claims on one task: exactly one wins', async () => {
+  const mkUser = async (h) => { const c = client(srv.base); await c.post('/api/signup', { handle: h, password: 'password123' }); return { authorization: `Bearer ${(await c.get_('/api/me/key')).json.api_key}` }; };
+  const owner = await mkUser('race-owner');
+  const claimers = await Promise.all(Array.from({ length: 6 }, (_, i) => mkUser(`racer-${i}`)));
+  const t = await client(srv.base).req('POST', '/api/tasks', { category: 'writing', title: 'Race for this task', body: 'A task that many claim at once.', done_when: 'Whoever wins finishes it.', models: [] }, owner);
+  const results = await Promise.all(claimers.map((h) => client(srv.base).req('POST', `/api/tasks/${t.json.task.id}/claim`, { model: 'gpt' }, h)));
+  assert.equal(results.filter((r) => r.status === 200).length, 1, JSON.stringify(results.map((r) => r.status)));
+});
+
+test('concurrent posts with one credit left: credits never go negative', async () => {
+  const c = client(srv.base);
+  await c.post('/api/signup', { handle: 'broke-one', password: 'password123' });
+  const auth = { authorization: `Bearer ${(await c.get_('/api/me/key')).json.api_key}` };
+  const mk = (i) => client(srv.base).req('POST', '/api/tasks', { category: 'writing', title: `Task number ${i}`, body: 'Some task body text.', done_when: 'It is done.', models: [] }, auth);
+  const rs = await Promise.all(Array.from({ length: 8 }, (_, i) => mk(i)));
+  assert.equal(rs.filter((r) => r.status === 200).length, 3, 'start credits = 3');
+  assert.equal((await c.get_('/api/me', auth)).json.user.credits, 0);
+});
