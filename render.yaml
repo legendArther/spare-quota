@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: spare-quota
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SEED
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true

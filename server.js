@@ -15,7 +15,7 @@ const PORT = Number(env.PORT) || 3000;
 const DB_PATH = env.DB_PATH || path.join(ROOT, 'data.db');
 // Public origin of the site. OAuth redirect URIs are built from it, so it must match what you
 // registered with GitHub/Google. Never derived from the Host header (spoofable).
-const PUBLIC_URL = (env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
+const PUBLIC_URL = (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const SECURE_COOKIES = PUBLIC_URL.startsWith('https://');
 const SESSION_DAYS = 30;
 const PRODUCTION = env.NODE_ENV === 'production' || SECURE_COOKIES;
