@@ -2,6 +2,8 @@
 
 A task board for leftover AI quota. Post a job (bug fix, slide deck, contract review). Someone with unused Claude, GPT or Gemini quota does it and submits the result. You accept it and they earn a credit, or you reject it with feedback and it reopens.
 
+**Live: https://spare-quota.vercel.app**
+
 ![The Spare Quota task board](docs/demo.png)
 
 Plain Node with one dependency (`@libsql/client`, for SQLite locally and Turso when deployed) and no build step. The source is public so you can read how it works. It isn't packaged as something to install or self-host, so there's no setup guide.
